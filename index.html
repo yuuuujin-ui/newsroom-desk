@@ -345,10 +345,18 @@ const CAT_BY_KEY = Object.fromEntries(CATEGORIES.map(c => [c.key, c]));
 
 function categorize(title){
   const t = title || '';
+  const matches = [];
+  
   for (const c of CATEGORIES){
-    if (c.re && c.re.test(t)) return c.key;
+    if (c.re && c.re.test(t)) {
+      // 🚨 핵심 추가: '라이브' 키워드가 발견되면 즉시 'live' 단일 카테고리만 반환하고 종료
+      if (c.key === 'live') return ['live'];
+      
+      matches.push(c.key);
+    }
   }
-  return 'etc';
+  
+  return matches.length > 0 ? matches : ['etc'];
 }
 function extractFlags(title, live){
   const f = [];
@@ -598,7 +606,7 @@ function filteredVideos(){
     if (shorts === 'long' && v.shorts) return false;
     if (shorts === 'shorts' && !v.shorts) return false;
     if (group !== 'all' && v.chGroup !== group) return false;
-    if (activeCats.size && !activeCats.has(v.cat)) return false;
+    if (activeCats.size && !v.cat.some(c => activeCats.has(c))) return false;
     if (q && !v.title.toLowerCase().includes(q)) return false;
     return true;
   });
@@ -640,17 +648,23 @@ function render(){
     return;
   }
   grid.innerHTML = list.map(v => {
-    const c = CAT_BY_KEY[v.cat] || CAT_BY_KEY.etc;
+    // 여러 개의 카테고리 배지를 생성하여 하나로 합침
+    const catBadges = v.cat.map(catKey => {
+      const c = CAT_BY_KEY[catKey] || CAT_BY_KEY.etc;
+      return '<span class="cat"><span class="dot" style="background:' + c.color + '"></span>' + c.label + '</span>';
+    }).join('');
+    
     const flags = v.flags.map(f =>
       f === 'breaking' ? '<span class="flag breaking">속보</span>' :
       f === 'exclusive' ? '<span class="flag exclusive">단독</span>' :
       '<span class="flag live">LIVE</span>').join('');
+      
     return '<a class="card" href="https://www.youtube.com/watch?v=' + v.id + '" target="_blank" rel="noopener">'
       + '<div class="thumb"><img loading="lazy" src="' + esc(v.thumb) + '" alt="">'
       + (v.dur ? '<span class="dur">' + fmt.dur(v.dur) + '</span>' : '')
       + (v.shorts ? '<span class="shorts-tag">SHORTS</span>' : '')
       + '</div><div class="body">'
-      + '<div class="badges">' + flags + '<span class="cat"><span class="dot" style="background:' + c.color + '"></span>' + c.label + '</span></div>'
+      + '<div class="badges">' + flags + catBadges + '</div>'
       + '<div class="title">' + esc(v.title) + '</div>'
       + '<div class="src">' + esc(v.chName) + (v.chSub ? ' <span class="grp">· ' + esc(v.chGroup) + ' 부계정</span>' : '') + '</div>'
       + '<div class="meta"><span>조회 <b>' + fmt.num(v.views) + '</b></span><span>댓글 <b>' + fmt.num(v.comments) + '</b></span><span class="ago">' + fmt.ago(v.pub) + '</span></div>'
@@ -662,7 +676,11 @@ function renderChips(){
   const hours = +document.getElementById('selPeriod').value || 24;
   const cutoff = Date.now() - hours * 3600 * 1000;
   const counts = {};
-  for (const v of videos){ if (v.pub >= cutoff) counts[v.cat] = (counts[v.cat] || 0) + 1; }
+  for (const v of videos){ 
+  if (v.pub >= cutoff) {
+    v.cat.forEach(c => { counts[c] = (counts[c] || 0) + 1; });
+  }
+}
   const rail = document.getElementById('chipRail');
   const total = videos.filter(v => v.pub >= cutoff).length;
   let html = '<button class="chip' + (activeCats.size ? '' : ' on') + '" data-cat="__all">전체 <span class="n">' + total + '</span></button>';
