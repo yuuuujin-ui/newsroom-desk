@@ -41,13 +41,6 @@ a{text-decoration:none; color:inherit}
 .topbar .wordmark{color:#fff; font-size:17px; font-weight:800; letter-spacing:0.02em}
 .topbar .wordmark[hidden]{display:none}
 
-.masthead{position:relative; z-index:10; background:var(--card); border-bottom:1px solid var(--line)}
-.mast-inner{max-width:1440px; margin:0 auto; padding:22px 24px 18px}
-.mast-top{display:flex; align-items:center; justify-content:space-between; gap:20px; flex-wrap:wrap}
-.brand{min-width:0}
-.brand h1{font-weight:800; font-size:20px; letter-spacing:-0.03em; line-height:1.3; color:var(--ink)}
-.brand .sub{margin-top:3px; color:var(--ink-3); font-size:13px; font-weight:500; letter-spacing:-0.01em}
-.mast-meta{display:flex; align-items:center; gap:8px; flex-wrap:wrap}
 .today{font-weight:600; font-size:13px; color:var(--ink-2); background:var(--chip); padding:9px 14px; border-radius:10px}
 .live-dot{display:inline-flex; align-items:center; gap:7px; font-size:12px; font-weight:700; color:var(--accent-dark); background:var(--accent-soft); padding:9px 14px; border-radius:999px; letter-spacing:-0.01em}
 .live-dot i{width:7px; height:7px; border-radius:50%; background:var(--accent); animation:pulse 1.6s ease-in-out infinite}
@@ -72,40 +65,92 @@ a{text-decoration:none; color:inherit}
 .dl-menu button b{display:block; font-size:14px; font-weight:700; color:var(--ink)}
 .dl-menu button span{display:block; margin-top:2px; font-size:12px; color:var(--ink-3); font-weight:500}
 
-/* ── 툴바 ─────────────────────────────────────── */
-.toolbar{max-width:1440px; margin:0 auto; padding:18px 24px 14px; display:flex; gap:10px; flex-wrap:wrap; align-items:center}
-.field{display:flex; align-items:center; gap:8px; background:var(--card); border-radius:12px; padding:0 14px; height:44px; box-shadow:0 2px 8px rgba(4,52,58,0.04); border:1px solid rgba(11,124,130,0.08); transition:border-color .15s, box-shadow .15s}
-.field:focus-within{border-color:rgba(11,124,130,0.35); box-shadow:0 2px 10px rgba(11,124,130,0.12)}
-.field label{font-size:11px; font-weight:700; color:var(--accent); letter-spacing:0.02em; white-space:nowrap; text-transform:uppercase}
-.field select{font-size:14px; font-weight:600; color:var(--ink); height:100%; outline:none; cursor:pointer; padding-right:4px}
-.search{flex:1; min-width:200px; max-width:360px}
-.search input{width:100%; font-size:14px; font-weight:500; color:var(--ink); outline:none}
-.search input::placeholder{color:var(--ink-3)}
+/* ── 레이아웃: 왼쪽 사이드바 + 본문 ─────────────
+   화면이 아무리 넓어도 사이드바는 왼쪽 끝에, 푸터는 아래 끝에 붙는다.
+   body를 세로 플렉스로 만들어 내용이 짧아도 푸터가 바닥에 남게 한다. */
+body{min-height:100vh; display:flex; flex-direction:column}
+.topbar{flex:none}
+.footer{flex:none; margin-top:auto}
+.shell{flex:1; display:flex; align-items:stretch}
+.main{flex:1; min-width:0; display:flex; flex-direction:column}
 
-/* ── 카테고리 칩 ──────────────────────────────── */
-.chips{max-width:1440px; margin:0 auto; padding:0 24px 10px; display:flex; gap:8px; flex-wrap:wrap}
-.chip{background:var(--card); border-radius:999px; padding:8px 16px; font-size:14px; font-weight:600; color:var(--ink-2); display:inline-flex; align-items:center; gap:6px; transition:all .15s; box-shadow:0 2px 8px rgba(4,52,58,0.04); border:1px solid rgba(11,124,130,0.08)}
+/* 바깥 틀은 끝까지 늘어나고, 안쪽 내용만 따라 붙는다 */
+.sidebar{width:274px; flex:none; background:var(--card); border-right:1px solid var(--line)}
+.side-sticky{
+  position:sticky; top:0; max-height:100vh; overflow-y:auto;
+  padding:22px 18px 26px;
+  scrollbar-width:thin; scrollbar-color:var(--chip-hover) transparent;
+}
+.side-sticky::-webkit-scrollbar{width:8px}
+.side-sticky::-webkit-scrollbar-thumb{background:var(--chip-hover); border-radius:99px}
+
+/* ── 사이드바 제목 ────────────────────────────── */
+.side-head{position:relative; padding:2px 0 20px 15px; border-bottom:1px solid var(--line)}
+.side-head::before{
+  content:''; position:absolute; left:0; top:3px; bottom:26px; width:3px;
+  border-radius:3px; background:linear-gradient(180deg, var(--accent-bright), var(--accent));
+}
+.side-kicker{display:inline-flex; align-items:center; gap:7px; font-size:10px; font-weight:800; letter-spacing:0.16em; color:var(--accent); text-transform:uppercase}
+.side-kicker i{width:5px; height:5px; border-radius:50%; background:var(--accent)}
+.side-head h1{margin-top:11px; font-size:17px; font-weight:600; letter-spacing:-0.035em; line-height:1.3; color:var(--ink-2)}
+.side-head h1 em{display:block; margin-top:1px; font-style:normal; font-size:22px; font-weight:800; color:var(--accent-deep)}
+.side-head .sub{margin-top:10px; font-size:12px; color:var(--ink-3); font-weight:500; line-height:1.55}
+.side-toggle{display:none; margin-top:14px; width:100%; justify-content:center}
+
+.side-body{padding-top:20px}
+.side-block{margin-bottom:20px}
+.side-label{display:flex; align-items:center; gap:6px; font-size:11px; font-weight:700; letter-spacing:0.06em; color:var(--accent); text-transform:uppercase; margin-bottom:9px}
+.side-label .hint{margin-left:auto; font-size:11px; font-weight:600; color:var(--ink-3); letter-spacing:0; text-transform:none}
+
+.side-field{
+  display:block; width:100%; height:44px; background:var(--paper);
+  border:1px solid var(--line); border-radius:11px; padding:0 13px;
+  font-size:14px; font-weight:600; color:var(--ink); outline:none;
+  transition:border-color .15s, box-shadow .15s;
+}
+.side-field:hover{border-color:var(--chip-hover)}
+.side-field:focus{border-color:var(--accent); box-shadow:0 0 0 3px rgba(0,135,135,0.12)}
+select.side-field{
+  cursor:pointer; appearance:none; padding-right:34px;
+  background-image:url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5L6 6.5L11 1.5' stroke='%238A9A9E' stroke-width='2' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-repeat:no-repeat; background-position:right 13px center;
+}
+input.side-field{font-weight:500}
+input.side-field::placeholder{color:var(--ink-3)}
+
+/* 카테고리 목록 */
+.catlist{display:flex; flex-direction:column; gap:1px}
+.chip{
+  display:flex; align-items:center; gap:9px; width:100%; padding:9px 11px;
+  border-radius:9px; background:transparent; font-size:13.5px; font-weight:600;
+  color:var(--ink-2); text-align:left; transition:background .12s, color .12s;
+}
 .chip:hover{background:var(--accent-soft); color:var(--accent-dark)}
-.chip .dot{width:7px; height:7px; border-radius:50%; flex:none}
-.chip .n{font-size:12px; color:var(--ink-3); font-weight:500; margin-left:2px}
-.chip.on{background:var(--accent); border-color:var(--accent); color:#fff}
+.chip .dot{width:8px; height:8px; border-radius:50%; flex:none}
+.chip .n{margin-left:auto; font-size:12px; font-weight:600; color:var(--ink-3); font-variant-numeric:tabular-nums}
+.chip.on{background:var(--accent); color:#fff}
 .chip.on:hover{background:var(--accent-dark); color:#fff}
-.chip.on .n{color:rgba(255,255,255,0.65)}
+.chip.on .n{color:rgba(255,255,255,0.72)}
+.chip.on .dot{box-shadow:0 0 0 2px rgba(255,255,255,0.45)}
+
+/* ── 본문 상단 액션 바 ────────────────────────── */
+.mainbar{display:flex; align-items:center; gap:8px; flex-wrap:wrap; padding:20px 24px 0}
+.mainbar .grow{flex:1}
 
 /* ── 스탯 바 ──────────────────────────────────── */
-.statbar{max-width:1440px; margin:0 auto; padding:12px 24px; display:flex; gap:24px; flex-wrap:wrap; color:var(--ink-2); font-size:14px; font-weight:500}
+.statbar{padding:16px 24px 4px; display:flex; gap:24px; flex-wrap:wrap; color:var(--ink-2); font-size:14px; font-weight:500}
 .statbar b{color:var(--ink); font-weight:700}
 .statbar .upd{margin-left:auto; color:var(--ink-3); font-weight:400}
 
 /* ── 프로그레스 바 ────────────────────────────── */
-.progress{max-width:1440px; margin:20px auto 0; padding:0 24px; display:none}
+.progress{margin:14px 0 0; padding:0 24px; display:none}
 .progress.show{display:block}
 .pbar{height:6px; background:var(--chip); border-radius:999px; overflow:hidden}
 .pbar i{display:block; height:100%; width:0%; background:linear-gradient(90deg, var(--accent), var(--accent-bright)); border-radius:999px; transition:width .25s}
 .plog{font-size:13px; color:var(--ink-3); padding:8px 4px; font-weight:500}
 
 /* ── 카드 그리드 ───────────────────────────────── */
-.grid{max-width:1440px; margin:0 auto; padding:16px 24px 24px; display:grid; grid-template-columns:repeat(auto-fill, minmax(300px, 1fr)); gap:24px}
+.grid{padding:16px 24px 24px; display:grid; grid-template-columns:repeat(auto-fill, minmax(300px, 1fr)); gap:24px}
 .card{background:var(--card); border-radius:var(--radius); overflow:hidden; display:flex; flex-direction:column; transition:transform .25s cubic-bezier(0.4, 0, 0.2, 1), box-shadow .25s cubic-bezier(0.4, 0, 0.2, 1); box-shadow:0 4px 16px rgba(4,52,58,0.05); border:1px solid rgba(11,124,130,0.07)}
 .card:hover{transform:translateY(-6px); box-shadow:0 14px 34px rgba(4,52,58,0.14)}
 .thumb{position:relative; aspect-ratio:16/9; background:#E7EFEF; overflow:hidden}
@@ -122,7 +167,7 @@ a{text-decoration:none; color:inherit}
 .flag{font-size:11px; font-weight:700; padding:4px 10px; border-radius:6px}
 .flag.breaking{background:rgba(229,72,77,0.1); color:var(--red)}
 .flag.exclusive{background:var(--accent-soft); color:var(--accent-dark)}
-.flag.live{background:rgba(52,199,89,0.1); color:#248A3D}
+.flag.live{background:var(--red); color:#fff; letter-spacing:0.04em}
 
 .title{font-size:16px; font-weight:700; line-height:1.45; color:var(--ink); display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; min-height:46px; letter-spacing:-0.02em}
 .src{display:flex; align-items:center; gap:6px; font-size:13px; color:var(--ink-2); font-weight:600}
@@ -165,23 +210,44 @@ a{text-decoration:none; color:inherit}
 .toast.show{display:block}
 
 /* ── 더 보기(점진적 렌더링) ───────────────────── */
-.more{max-width:1440px; margin:0 auto; padding:0 24px 80px; display:none; align-items:center; justify-content:center; gap:14px}
+.more{padding:0 24px 60px; display:none; align-items:center; justify-content:center; gap:14px}
 .more.show{display:flex}
 .more .cnt{font-size:13px; color:var(--ink-3); font-weight:500}
 
-.empty{max-width:600px; margin:80px auto; text-align:center}
+.empty{max-width:600px; margin:auto; padding:40px 24px; text-align:center}
 .empty .box{background:var(--card); border-radius:24px; padding:48px 32px; box-shadow:0 8px 32px rgba(4,52,58,0.06); border:1px solid rgba(11,124,130,0.07)}
 .empty h2{font-weight:800; font-size:24px; margin-bottom:16px; color:var(--accent-deep)}
 .empty ol{text-align:left; margin:0 auto 24px; max-width:440px; color:var(--ink-2); line-height:2; padding-left:20px}
 .empty ol a{color:var(--accent); font-weight:600}
 
+/* ── 푸터 ─────────────────────────────────────── */
+.footer{border-top:1px solid var(--line); background:var(--card)}
+.footer-inner{padding:24px 28px; display:flex; align-items:center; gap:16px; flex-wrap:wrap}
+.footer .org{font-size:13px; font-weight:700; color:var(--ink-2)}
+.footer .org span{display:block; margin-top:4px; font-size:12px; font-weight:500; color:var(--ink-3)}
+.footer .contact{margin-left:auto; text-align:right; font-size:13px; color:var(--ink-2); font-weight:600}
+.footer .contact a{color:var(--accent); font-weight:700}
+.footer .contact span{display:block; margin-top:4px; font-size:12px; color:var(--ink-3); font-weight:500}
+
+/* 사이드바를 접을 수 있는 좁은 화면 */
+@media (max-width:1000px){
+  .shell{display:block}
+  .sidebar{width:auto; border-right:none; border-bottom:1px solid var(--line)}
+  .side-sticky{position:static; max-height:none; overflow:visible; padding:18px 16px}
+  .side-toggle{display:flex}
+  .side-body{display:none}
+  .sidebar.open .side-body{display:block}
+  .catlist{display:grid; grid-template-columns:repeat(auto-fill, minmax(160px, 1fr)); gap:2px}
+}
+
 @media (max-width:640px){
-  .brand h1{font-size:17px}
-  .brand .sub{font-size:12px}
-  .mast-inner{padding:16px 16px 14px}
+  .side-head h1{font-size:17px}
   .topbar{padding:11px 16px}
   .topbar .logo{height:22px}
   .topbar .wordmark{font-size:15px}
+  .mainbar,.statbar,.progress{padding-left:16px; padding-right:16px}
+  .footer-inner{padding:20px 16px}
+  .footer .contact{margin-left:0; text-align:left}
   .grid{grid-template-columns:1fr; gap:16px; padding:16px 16px 60px}
   .mast-inner,.toolbar,.chips,.statbar{padding-left:16px; padding-right:16px}
   .mast-top{align-items:flex-start}
@@ -199,96 +265,123 @@ a{text-decoration:none; color:inherit}
   <span class="wordmark" id="brandWordmark">동아일보</span>
 </div>
 
-<header class="masthead">
-  <div class="mast-inner">
-    <div class="mast-top">
-      <div class="brand">
-        <h1>언론사 유튜브 성과 모니터링</h1>
-        <div class="sub">대한민국 언론사 공식 유튜브 채널의 조회수·댓글·좋아요를 한눈에</div>
+<div class="shell">
+
+  <aside class="sidebar" id="sidebar">
+   <div class="side-sticky">
+    <div class="side-head">
+      <span class="side-kicker"><i></i>Newsroom Analytics</span>
+      <h1>언론사 유튜브<em>성과 모니터링</em></h1>
+      <div class="sub">대한민국 언론사 공식 유튜브 채널의<br>조회수·댓글·좋아요를 한눈에</div>
+      <button class="btn side-toggle" id="btnFilters" aria-expanded="false" aria-controls="sideBody">필터 열기</button>
+    </div>
+
+    <div class="side-body" id="sideBody">
+      <div class="side-block">
+        <label class="side-label" for="inpSearch">검색</label>
+        <input class="side-field" id="inpSearch" type="text" placeholder="제목 키워드">
       </div>
-      <div class="mast-meta">
-        <span class="today" id="todayLabel"></span>
-        <span class="live-dot"><i></i>모니터링</span>
-        <div class="dl-wrap">
-          <button class="btn" id="btnExport" aria-haspopup="true" aria-expanded="false">엑셀 다운로드<span class="caret">▼</span></button>
-          <div class="dl-menu" id="dlMenu" role="menu" aria-labelledby="btnExport">
-            <button type="button" data-scope="view" role="menuitem"><b>현재 화면 데이터</b><span>기간·언론사·검색 필터가 적용된 목록</span></button>
-            <button type="button" data-scope="all" role="menuitem"><b>전체 수집 데이터</b><span>이번 수집분 전체 (최근 7일)</span></button>
-          </div>
+
+      <div class="side-block">
+        <label class="side-label" for="selPeriod">기간</label>
+        <select class="side-field" id="selPeriod">
+          <option value="24">오늘 (24시간)</option>
+          <option value="48">최근 48시간</option>
+          <option value="72">최근 3일</option>
+          <option value="168">최근 7일</option>
+        </select>
+      </div>
+
+      <div class="side-block">
+        <label class="side-label" for="selSort">정렬</label>
+        <select class="side-field" id="selSort">
+          <option value="views" selected>조회수순</option>
+          <option value="date">최신순</option>
+          <option value="comments">댓글수순</option>
+          <option value="likes">좋아요순</option>
+        </select>
+      </div>
+
+      <div class="side-block">
+        <label class="side-label" for="selShorts">형식</label>
+        <select class="side-field" id="selShorts">
+          <option value="all">전체</option>
+          <option value="long">쇼츠 제외</option>
+          <option value="shorts">쇼츠만</option>
+        </select>
+      </div>
+
+      <div class="side-block">
+        <label class="side-label" for="selGroup">언론사</label>
+        <select class="side-field" id="selGroup"><option value="all">전체</option></select>
+      </div>
+
+      <div class="side-block">
+        <span class="side-label">카테고리 <span class="hint" id="catHint"></span></span>
+        <div class="catlist" id="chipRail" role="group" aria-label="카테고리 필터"></div>
+      </div>
+    </div>
+   </div>
+  </aside>
+
+  <div class="main">
+    <div class="mainbar">
+      <span class="today" id="todayLabel"></span>
+      <span class="live-dot"><i></i>모니터링</span>
+      <span class="grow"></span>
+      <div class="dl-wrap">
+        <button class="btn" id="btnExport" aria-haspopup="true" aria-expanded="false">엑셀 다운로드<span class="caret">▼</span></button>
+        <div class="dl-menu" id="dlMenu" role="menu" aria-labelledby="btnExport">
+          <button type="button" data-scope="view" role="menuitem"><b>현재 화면 데이터</b><span>기간·언론사·검색 필터가 적용된 목록</span></button>
+          <button type="button" data-scope="all" role="menuitem"><b>전체 수집 데이터</b><span>이번 수집분 전체 (최근 7일)</span></button>
         </div>
-        <button class="btn" id="btnChannels">채널 관리</button>
-        <button class="btn" id="btnSettings">설정</button>
-        <button class="btn primary" id="btnRefresh">새로고침</button>
+      </div>
+      <button class="btn" id="btnChannels">채널 관리</button>
+      <button class="btn" id="btnSettings">설정</button>
+      <button class="btn primary" id="btnRefresh">새로고침</button>
+    </div>
+
+    <div class="statbar">
+      <span>영상 <b id="stVideos">0</b>건</span>
+      <span>채널 <b id="stChannels">0</b>곳</span>
+      <span>총 조회수 <b id="stViews">0</b></span>
+      <span>총 댓글 <b id="stComments">0</b></span>
+      <span class="upd" id="stUpdated"></span>
+    </div>
+
+    <div class="progress" id="progress">
+      <div class="pbar"><i id="pbarFill"></i></div>
+      <div class="plog" id="plog"></div>
+    </div>
+
+    <main class="grid" id="grid"></main>
+
+    <div class="more" id="more">
+      <button class="btn" id="btnMore">더 보기</button>
+      <span class="cnt" id="moreCount"></span>
+    </div>
+
+    <div class="empty" id="empty" style="display:none">
+      <div class="box">
+        <h2>모니터링 시작하기</h2>
+        <ol>
+          <li><a href="https://console.cloud.google.com/apis/library/youtube.googleapis.com" target="_blank" rel="noopener">Google Cloud Console</a>에서 <b>YouTube Data API v3</b>를 활성화하고 API 키를 발급받으세요.</li>
+          <li>우측 상단 <b>설정</b>에서 API 키를 입력하고 저장합니다.</li>
+          <li><b>새로고침</b> 버튼을 누르면 실시간 미디어 데이터를 가져옵니다.</li>
+        </ol>
+        <button class="btn primary" id="btnEmptySettings">API 키 입력하기</button>
       </div>
     </div>
   </div>
-</header>
 
-<div class="toolbar">
-  <div class="field"><label for="selPeriod">기간</label>
-    <select id="selPeriod">
-      <option value="24">오늘 (24시간)</option>
-      <option value="48">48시간</option>
-      <option value="72">최근 3일</option>
-      <option value="168">최근 7일</option>
-    </select>
-  </div>
-  <div class="field"><label for="selSort">정렬</label>
-    <select id="selSort">
-      <option value="views" selected>조회수순</option>
-      <option value="date">최신순</option>
-      <option value="comments">댓글수순</option>
-      <option value="likes">좋아요순</option>
-    </select>
-  </div>
-  <div class="field"><label for="selShorts">형식</label>
-    <select id="selShorts">
-      <option value="all">전체</option>
-      <option value="long">쇼츠 제외</option>
-      <option value="shorts">쇼츠만</option>
-    </select>
-  </div>
-  <div class="field"><label for="selGroup">언론사</label>
-    <select id="selGroup"><option value="all">전체</option></select>
-  </div>
-  <div class="field search"><label for="inpSearch">검색</label>
-    <input id="inpSearch" type="text" placeholder="제목 키워드 검색…">
-  </div>
 </div>
 
-<div class="chips" id="chipRail" role="group" aria-label="카테고리 필터"></div>
-
-<div class="statbar">
-  <span>영상 <b id="stVideos">0</b>건</span>
-  <span>채널 <b id="stChannels">0</b>곳</span>
-  <span>총 조회수 <b id="stViews">0</b></span>
-  <span>총 댓글 <b id="stComments">0</b></span>
-  <span class="upd" id="stUpdated"></span>
-</div>
-
-<div class="progress" id="progress">
-  <div class="pbar"><i id="pbarFill"></i></div>
-  <div class="plog" id="plog"></div>
-</div>
-
-<main class="grid" id="grid"></main>
-
-<div class="more" id="more">
-  <button class="btn" id="btnMore">더 보기</button>
-  <span class="cnt" id="moreCount"></span>
-</div>
-
-<div class="empty" id="empty" style="display:none">
-  <div class="box">
-    <h2>모니터링 시작하기</h2>
-    <ol>
-      <li><a href="https://console.cloud.google.com/apis/library/youtube.googleapis.com" target="_blank" rel="noopener">Google Cloud Console</a>에서 <b>YouTube Data API v3</b>를 활성화하고 API 키를 발급받으세요.</li>
-      <li>우측 상단 <b>설정</b> 탭에서 API 키를 입력하고 저장합니다.</li>
-      <li><b>새로고침</b> 버튼을 누르면 실시간 미디어 데이터를 가져옵니다.</li>
-    </ol>
-    <button class="btn primary" id="btnEmptySettings">API 키 입력하기</button>
+<footer class="footer">
+  <div class="footer-inner">
+    <div class="org">동아일보 전략영상팀<span>언론사 유튜브 성과 모니터링</span></div>
+    <div class="contact">선유진 매니저 · <a href="tel:0220200556">02-2020-0556</a><span>문의 및 개선 요청</span></div>
   </div>
-</div>
+</footer>
 
 <div class="overlay" id="ovSettings">
   <div class="modal" role="dialog" aria-labelledby="settingsTitle" aria-modal="true">
@@ -324,6 +417,25 @@ a{text-decoration:none; color:inherit}
     <div class="foot">
       <button class="btn danger" id="btnResetChannels">기본 목록 초기화</button>
       <button class="btn primary" data-close>완료</button>
+    </div>
+  </div>
+</div>
+
+<div class="overlay" id="ovQuota">
+  <div class="modal" role="dialog" aria-labelledby="quotaTitle" aria-modal="true">
+    <h3 id="quotaTitle">오늘 사용량을 모두 썼습니다</h3>
+    <p class="desc">
+      YouTube Data API의 <b>하루 무료 사용량(10,000)</b>을 모두 사용했습니다.
+      오늘은 더 이상 새로 수집할 수 없으니 <b>내일 다시 시도</b>해 주세요.
+    </p>
+    <div class="note">
+      · 사용량 초기화 예정 시각 : <b id="quotaReset">계산 중…</b><br>
+      · 이미 수집해 둔 데이터는 그대로 보이고, <b>엑셀 다운로드도 그대로 됩니다.</b><br>
+      · 사용량을 아끼려면 <b>채널 관리</b>에서 채널을 줄이거나, 새로고침 횟수를 줄여 보세요.
+    </div>
+    <div class="foot">
+      <button class="btn" id="btnQuotaChannels">채널 관리</button>
+      <button class="btn primary" data-close>확인</button>
     </div>
   </div>
 </div>
@@ -438,55 +550,81 @@ const LEGACY_DEFAULT_HANDLES = new Set([
   'hk_koreamarket','hkglobalmarket','jipconomy'
 ]);
 
+/* 카테고리 10종.
+   제목에 어떤 낱말이 나왔는지로 점수를 매겨 가장 높은 하나만 고른다.
+   strong = 그 분야에서만 쓰이는 말(3점), weak = 여러 분야에 걸치는 말(1점).
+   '미국'처럼 국내 기사에도 흔히 나오는 낱말을 weak에 둬서
+   나라 이름만 스쳐도 국제로 분류되던 문제를 막는다.
+   LIVE는 제목이 아니라 실제 라이브 방송 여부로만 정해진다. */
 const CATEGORIES = [
-  { 
-    key:'live', 
-    label:'라이브', 
-    color:'#111111', 
-    re:/(속보|LIVE|라이브|실시간|생중계|생방송|특보|뉴스특보|특집|뉴스센터|뉴스룸|뉴스9|뉴스데스크|뉴스광장|뉴스투데이|뉴스라인|정오뉴스|아침뉴스|저녁뉴스|헤드라인|브리핑|특별방송|풀영상|현장연결|현장중계|기자회견 생중계|국회 생중계|실시간 상황|Breaking News)/i 
-  },
-  { key:'incident',  label:'사건·사고',    color:'#FF9500', re:/(화재|방화|폭발|가스폭발|붕괴|침몰|추락|충돌|교통사고|연쇄추돌|사망|숨져|숨진|중상|경상|부상|실종|구조|매몰|산사태|익사|감전|살인|살해|폭행|집단폭행|성폭행|성추행|성범죄|아동학대|학대|유기|납치|감금|방화|절도|강도|사기|횡령|배임|보이스피싱|마약|밀수|도박|음주운전|뺑소니|스토킹|체포|검거|압송|긴급체포|피의자|용의자|흉기|난동|테러|참변|사고|전소|참사|묻지마|칼부림|특수강도|특수폭행|존속살해|영아유기|방치|고발|피소|불구속|구속영장|구속|송치|압수수색|마약류|투약|대마|필로폰|재난|구조대|소방|소방당국|해경|경찰|과실치사|업무상과실|안전사고|질식사|동사|아사|신생아|유골|시신|부검|국과수|감식|화재원인|방화범)/ },
-  { key:'law',       label:'법조',        color:'#5856D6', re:/(재판|판결|선고|무죄|유죄|기소|불기소|검찰|공판|영장|구속|구속기소|압수수색|대법원|헌법재판소|헌재|법원|고등법원|지법|공수처|특검|변호인|항소|상고|송치|소환|조사|피고인|위증|명예훼손|뇌물|배임|수사|검찰총장|지검|고검|재판부|가처분|인용|기각|집행유예|벌금형|징역|무기징역|사형|법정구속|국민참여재판|항소심|1심|2심|파기환송|위헌|합헌|탄핵심판|형사소송|민사소송|행정소송|손해배상|위자료|증거인멸|도주우려|구속적부심|영장실질심사|검찰청|특수부|반부패수사부|형사부|고소|고발|합의|불송치|무혐의|기소유예|선고유예|보호관찰|수사기관|참고인|대질신문|압수물|포토라인|출석|출국금지|자수|법무부)/ },
-  { key:'politics',  label:'정치',        color:'#FF2D55', re:/(대통령|대통령실|용산|청와대|국회|본회의|상임위|상임위원회|국정감사|국감|청문회|국무회의|국무총리|총리|부총리|장관|차관|국정|입법|법안|의안|개헌|탄핵|거부권|재의요구|재표결|여당|야당|원내대표|당대표|최고위원|최고위|비대위|당정|공천|경선|후보|대선|총선|지방선거|재보궐|선거관리위원회|선관위|정당|국민의힘|더불어민주당|조국혁신당|개혁신당|진보당|정의당|무소속|의원|국회의원|비례대표|지역구|외교안보특위|국정조사|국정브리핑|대변인|지지율|여론조사|윤석열|이재명|한동훈|조국|이준석|김건희|이낙연|김동연|홍준표|오세훈|안철수|유승민|나경원|원희룡|추경호|박찬대|황우여|김기현|권성동|장제원|정청래|고민정|서영교|장경태|우원식|주호영|여야|협치|파행|필리버스터|강행처리|단독처리|표결|기권|무효|개원|해산)/ },
-  { key:'diplo',     label:'외교·안보',    color:'#007AFF', re:/(외교|정상회담|순방|한미|한일|한중|한러|한미일|주한미군|합동훈련|연합훈련|병무|병역|징집|국방부|국방|군사|방위비|무기|방산|미사일|잠수함|전투기|항공모함|사드|핵우산|안보|대사관|대사|영사관|유엔|나토|국군|해병대|육군|해군|공군|장성|파병|계엄|한미동맹|작전통제권|전작권|전시작전권|방위사업청|K방산|K9자주포|K2전차|FA-50|KF-21|호위함|이지스함|훈련병|신병교육대|예비군|민방위|징병제|모병제|군사분계선|도발|대피령|영공|영해|방공식별구역|KADIZ|독도|동해|위안부|강제징용|라인야후|한일관계|한중관계|한러관계|외교부|특사|다자외교|양자회담|G7|G20|APEC|자유의방패|UFS)/ },
-  { key:'world',     label:'국제',        color:'#64D2FF', re:/(미국|중국|일본|러시아|우크라이나|이스라엘|가자|이란|EU|유럽연합|UN|유엔|NATO|나토|트럼프|바이든|해리스|시진핑|푸틴|젤렌스키|이시바|기시다|마크롱|영국|프랑스|독일|인도|파키스탄|대만|홍콩|동남아|ASEAN|중동|아프리카|남미|외신|글로벌|특파원|백악관|펜타곤|크렘린|워싱턴|뉴욕|베이징|도쿄|모스크바|런던|파리|베를린|테헤란|텔아비브|예루살렘|하마스|헤즈볼라|후티|반군|테러|내전|폭격|공습|휴전|평화협정|난민|국경|이민자|불법체류|총기난사|지진|허리케인|태풍|홍수|산불|화산|쓰나미|기상이변|폭염|한파|WHO|WTO|IMF|세계은행|올림픽|월드컵|엑스포|노벨상|교황|바티칸|왕실)/ },
-  { key:'finance',   label:'금융·증시',    color:'#34C759', re:/(코스피|코스닥|다우|나스닥|S&P|ETF|ETN|선물|옵션|공매도|상장|상장폐지|IPO|유상증자|무상증자|배당|배당금|증권|증권사|주주|주총|시가총액|주가|주식|채권|국채|회사채|금리|기준금리|한국은행|한은|연준|Fed|FOMC|파월|은행|보험|예금|적금|대출|DSR|LTV|PF|비트코인|이더리움|리플|코인|암호화폐|가상자산|스테이블코인|CBDC|환차손|환헤지|펀드|사모펀드|헤지펀드|투자|수익률|손절|익절|상한가|하한가|거래정지|횡령|배임|금융위|금감원|금융감독원|금융위원회|신용카드|체크카드|카드론|현금서비스|신용평가|부도|파산|회생|워크아웃|뱅크런|디폴트|모라토리엄|가계부채|기업부채|환율|원달러|엔저|달러강세|빅스텝|자이언트스텝|베이비스텝|물가지수)/i },
-  { key:'economy',   label:'경제',        color:'#30B0C7', re:/(경제|경기|경기침체|경기회복|경기부양|불황|호황|물가|소비자물가|생산자물가|인플레이션|디플레이션|소비|내수|수출|수입|무역|관세|통상|FTA|무역협정|고용|실업|취업|청년고용|실업률|경제성장|GDP|GNI|성장률|국가채무|예산|추경|세수|세금|감세|증세|재정|재정적자|국고|민생|소상공인|자영업|프랜차이즈|최저임금|생활물가|공공요금|전기료|가스요금|무역수지|경상수지|적자|흑자|무역적자|종합부동산세|종부세|재산세|양도세|상속세|증여세|법인세|소득세|부가세|연말정산|세제개편|스태그플레이션|슈링크플레이션|밥상물가|장바구니|유가|휘발유|경유|국제유가|WTI|브렌트유|두바이유|원자재|구리|금값|은값|곡물가|해운|운임|물류|공급망|경제수석|기재부|기획재정부)/ },
-  { key:'industry',  label:'산업·기업',    color:'#8E8E93', re:/(삼성|삼성전자|삼성SDI|삼성바이오로직스|SK|SK하이닉스|SK이노베이션|LG|LG전자|LG에너지솔루션|현대차|기아|현대모비스|현대건설|포스코|한화|두산|롯데|CJ|신세계|쿠팡|네이버|카카오|배달의민족|토스|당근|컬리|무신사|KT|LG유플러스|SK텔레콤|대한항공|아시아나|HD현대|셀트리온|한미약품|엔씨소프트|넥슨|기업|실적|매출|영업이익|순이익|공장|공급망|리콜|M&A|인수|합병|투자|카카오모빌리티|카카오페이|카카오뱅크|케이뱅크|넷마블|크래프톤|스마일게이트|하이브|SM|JYP|YG|이마트|홈플러스|롯데마트|편의점|CU|GS25|세븐일레븐|백화점|면세점|현대오일뱅크|S-OIL|GS칼텍스|재계|총수|회장|오너|이재용|최태원|정의선|구광모|신동빈|스타트업|벤처|유니콘|IPO|노사협상|파업)/ },
-  { key:'tech',      label:'IT·AI',     color:'#5856D6', re:/(AI|인공지능|생성형AI|LLM|GPT|ChatGPT|챗GPT|Claude|Gemini|Copilot|Perplexity|OpenAI|Anthropic|Google AI|Meta AI|Midjourney|Runway|Sora|Grok|DeepSeek|딥시크|로봇|휴머노이드|반도체|GPU|CPU|엔비디아|AMD|인텔|양자컴퓨터|양자|드론|자율주행|테슬라|애플|아이폰|맥북|아이패드|비전프로|갤럭시|폴드|플립|안드로이드|iOS|윈도우|해킹|랜섬웨어|개인정보|사이버|클라우드|AWS|Azure|구글클라우드|서버|데이터센터|5G|6G|통신|와이파이|블루투스|메타버스|VR|AR|XR|블록체인|NFT|스마트폰|디스플레이|OLED|LCD|배터리|전고체|HBM|파운드리|TSMC|팹리스|ARM|퀄컴|엑시노스|바이오|신약개발|우주|스페이스X|누리호|다누리|위성|스타링크|과학기술|과기부|해커|정보유출|디도스)/i },
-  { key:'estate',    label:'부동산',      color:'#A2845E', re:/(부동산|아파트|전세|월세|매매|집값|주택|주택가격|분양|재건축|재개발|청약|임대차|전세사기|깡통전세|공시가|공시가격|LH|그린벨트|신도시|청약홈|오피스텔|빌라|상가|갭투자|영끌|임대주택|역전세|전세금|주담대|디딤돌|보금자리론|주택담보대출|신생아특례대출|전세대출|금리인하|금리인상|규제지역|투기과열지구|조정대상지역|강남3구|마용성|노도강|재산세|종부세|취득세|양도세|비과세|다주택자|1주택자|무주택자|청약가점|특공|특별공급|모델하우스|견본주택|분양가|분양가상한제|실거래가|국토교통부|국토부|주택도시보증공사|HUG|SH|경기주택도시공사|리모델링|조합|조합장|시공사|철근누락|순살아파트|하자보수|미분양|악성미분양|청약경쟁률|입주|이사|전입신고|확정일자)/ },
-  { key:'health',    label:'보건·의료',    color:'#BF5AF2', re:/(의료|의대|의사|전공의|간호사|간호법|병원|대학병원|응급실|의료대란|수술|환자|질병|질환|감염|감염병|바이러스|전염병|코로나|독감|마이코플라스마|백신|치매|당뇨|암|건강보험|건보|건보료|수가|제약|신약|임상|식약처|보건복지부|의료계|의협|대한의사협회|전의교협|의대교수|집단휴진|파업|사직서|업무개시명령|면허정지|복지부|보건소|구급차|응급의료|중증환자|경증환자|응급의학과|소아과|산부인과|외과|내과|흉부외과|필수의료|지역의료|의료공백|한의사|한의원|치과|약국|약사|마약류|프로포폴|졸피뎀|펜타닐|비만|다이어트|혈압|고혈압|고지혈증|심근경색|뇌졸중|우울증|정신과|공황장애|치료제|항암제|백혈병|희귀질환|장애|헌혈|장기기증)/ },
-  { key:'edu',       label:'교육',        color:'#FF9500', re:/(교육|수능|대학수학능력시험|모의평가|모평|학력평가|입시|대입|수시|정시|학교|초등학교|중학교|고등학교|대학|대학교|학생|교사|교원|교권|교대|사범대|등록금|사교육|학원|일타강사|돌봄|급식|학폭|학교폭력|교육부|교육청|늘봄|늘봄학교|자사고|특목고|외고|과학고|영재고|마이스터고|특성화고|대안학교|검정고시|반수|재수|N수|킬러문항|교육과정|고교학점제|내신|절대평가|상대평가|생기부|생활기록부|수시모집|정시모집|논술|면접|학생부종합|학종|교과전형|지방대|의대열풍|의대증원|모집요강|수험생|학부모|맘카페|사교육비|교육감|무상급식|체벌|학생인권조례|교권침해|서이초|아동학대|촌지|방과후학교|유치원|어린이집)/ },
-  { key:'labor',     label:'노동',        color:'#AF52DE', re:/(노조|노동조합|민주노총|한국노총|파업|총파업|부분파업|직장폐쇄|노동자|근로자|임금 체불|임금|산재|산업재해|중대재해|해고|부당해고|비정규직|정규직|주 4일|주 52시간|주 69시간|워라밸|연차|퇴직금|노동부|고용노동부|노사정|타임오프|최저임금|최저임금위원회|노사|사측|교섭|단체교섭|임단협|쟁의|쟁의행위|태업|연장근로|야간근로|휴일근로|근로기준법|중대재해처벌법|노란봉투법|불법파견|파견직|계약직|일용직|프리랜서|특수고용|플랫폼노동|배달라이더|과로사|산재보험|고용보험|실업급여|퇴직연금|임금피크제|통상임금|포괄임금제|노무사|직장갑질|괴롭힘|성희롱|육아휴직|출산휴가|가족돌봄휴가|일가정양립|고용안정|희망퇴직|권고사직|구조조정|정리해고)/ },
-  { key:'env',       label:'환경',        color:'#34C759', re:/(기후|기후변화|기후위기|탄소|탄소중립|온난화|온실가스|환경|오염|미세먼지|초미세먼지|폐기물|쓰레기|재활용|일회용품|플라스틱|미세플라스틱|원전|원자력|SMR|에너지|신재생|태양광|풍력|수소|멸종|생태계|수질|녹조|적조|해조류|해양오염|방사능|오염수|후쿠시마|해수면|빙하|폭염|한파|열대야|가뭄|홍수|집중호우|태풍|산불|황사|환경부|환경단체|그린피스|탄소배출권|RE100|ESG|친환경|전기차|수소차|매연|배출가스|노후경유차|미세먼지경보|단수|가뭄|댐|보|4대강|수돗물|유충|녹조라떼|생물다양성|천연기념물|국립공원|산림청|조림|벌목|갯벌|람사르|분리수거|음식물쓰레기|소각장|매립지)/ },
-  { key:'society',   label:'사회',        color:'#63E6E2', re:/(복지|국민연금|기초연금|건강보험|고령화|고령사회|초고령사회|저출산|저출생|출산율|인구절벽|청년|청소년|아동|육아|보육|장기요양|장애인|외국인|이민|이민청|다문화|노숙|고독사|층간소음|갑질|직장내괴롭힘|성평등|젠더|여성가족부|여가부|국가인권위원회|인권위|시민단체|집회|시위|종교|인권|소수자|성소수자|퀴어|차별금지법|페미니즘|여성혐오|남성혐오|지역갈등|세대갈등|MZ세대|알파세대|베이비부머|은퇴|노인정|경로당|독거노인|기초생활수급|생계급여|주거급여|자살|자해|정신건강|마약중독|도박중독|스마트폰중독|게임중독|촉법소년|비행청소년|소년원|입양|파양|미혼모|한부모|보육원|동물권|동물학대|유기견|반려견|캣맘|소방관|경찰관|구급대원)/ },
-  { key:'culture',   label:'문화·연예',    color:'#FF2D55', re:/(영화|드라마|예능|K팝|케이팝|아이돌|BTS|방탄소년단|블랙핑크|뉴진스|에스파|아이브|르세라핌|세븐틴|스트레이키즈|연예|배우|가수|공연|콘서트|뮤지컬|연극|전시|미술|축제|문화|넷플릭스|티빙|웨이브|디즈니플러스|OTT|웹툰|웹소설|출판|베스트셀러|한강|노벨문학상|시상식|칸영화제|아카데미|그래미|박스오피스|천만영화|개봉|극장|관객수|시청률|종영|하차|복귀|컴백|음원|차트|빌보드|오리콘|뮤직비디오|팬덤|굿즈|포카|사생팬|악플|선플|유튜버|크리에이터|인플루언서|틱톡|릴스|쇼츠|BJ|스트리머|트위치|아프리카TV|치지직|클래식|국악|무용|오페라|비엔날레|큐레이터|갤러리|박물관|문화재|국가유산|유네스코)/i },
-  { key:'sports',    label:'스포츠',      color:'#FF9500', re:/(야구|축구|농구|배구|KBO|K리그|프로야구|프로축구|V리그|KBL|손흥민|이강인|김민재|황희찬|홍명보|김하성|이정후|류현진|오타니|올림픽|동계올림픽|월드컵|아시안컵|아시안게임|골프|LPGA|PGA|KPGA|테니스|수영|피겨|양궁|펜싱|배드민턴|안세영|국가대표|국대|감독|경질|우승|메달|금메달|은메달|동메달|MLB|메이저리그|EPL|프리미어리그|챔피언스리그|UFC|e스포츠|롤드컵|페이커|T1|LCK|프로게이머|탁구|신유빈|역도|박혜정|사격|김예지|체조|육상|마라톤|사이클|스케이트|쇼트트랙|스노보드|스키|골든글러브|MVP|신인왕|FA|트레이드|방출|영입|이적|계약|연봉|도핑|심판|VAR|오심|관중|응원|치어리더)/i },
-  { key:'region',    label:'지역',        color:'#BF5AF2', re:/(서울|부산|대구|인천|광주|대전|울산|세종|경기|강원|충북|충남|전북|전남|경북|경남|제주|수도권|비수도권|지자체|지방자치|지방소멸|수원|성남|고양|용인|창원|청주|천안|전주|포항|김해|도지사|시장|군수|구청장|시의회|도의회|구의회|메가시티|부울경|충청권|호남권|대경권|특례시|혁신도시|기업도시|행정복합도시|새만금|가덕도|신공항|공항|항만|KTX|SRT|GTX|철도|지하철|노선|버스|환승|시내버스|마일버스|광역버스|택시|교통체증|지역화폐|지역상품권|고향사랑기부|축제|지역축제|특산물|관광|관광지|해수욕장|국립공원|도립공원|둘레길|케이블카|테마파크|재개발|재건축|뉴타운|원도심)/ },
-  { key:'etc',       label:'기타',        color:'#AEAEB2', re:null }
+  { key:'live', label:'LIVE', color:'#E5484D' },
+
+  { key:'politics', label:'정치', color:'#FF2D55',
+    strong:/(대통령실|용산 대통령|청와대|국회 본회의|국회의장|국무회의|국무총리|여야|원내대표|당대표|최고위원|비상대책위|공천|경선|대선|총선|지방선거|재보궐|선거관리위원회|선관위|국민의힘|더불어민주당|조국혁신당|개혁신당|진보당|정의당|국정감사|국정조사|국감|인사청문|탄핵소추|거부권|재의요구|필리버스터|개헌|계엄|이재명|한동훈|이준석|김건희|윤석열|우원식|정청래|추경호|박찬대|권성동|나경원|오세훈|홍준표|안철수|주한미군|한미동맹|전시작전권|전작권|합동참모본부|국방부)/g,
+    weak:/(대통령|정부|여당|야당|장관|차관|국회의원|정당|법안|입법|국정|지지율|여론조사|외교|안보|국방|군사|미사일|방위비|병역|의원)/g },
+
+  { key:'economy', label:'경제', color:'#34C759',
+    strong:/(코스피|코스닥|나스닥|다우지수|공매도|상장폐지|유상증자|무상증자|기준금리|한국은행|연방준비제도|연준|FOMC|소비자물가|생산자물가|인플레이션|디플레이션|원달러|환율 급등|무역수지|경상수지|기획재정부|추가경정예산|추경|세수 결손|법인세|소득세|종합부동산세|종부세|최저임금|부동산|아파트값|집값|전세사기|전셋값|월세|분양가|재건축|재개발|청약 경쟁률|주택담보대출|주담대|비트코인|이더리움|가상자산|삼성전자|SK하이닉스|현대차|기아|LG에너지솔루션|포스코|영업이익|당기순이익|어닝서프라이즈|기업공개|국제유가|실업률|경제성장률|경기침체|소상공인|자영업자|물가 상승|반도체 수출)/g,
+    weak:/(경제|금리|주가|증시|주식|투자|은행|보험|대출|예금|세금|기업|산업|공장|수출|수입|관세|무역|매출|실적|시장|가격|물가|매매|임대|주택|아파트|전세|연봉|급여|고용|취업|채용|자산|펀드|배당)/g },
+
+  { key:'society', label:'사회', color:'#30B0C7',
+    strong:/(민주노총|한국노총|노동조합|총파업|산업재해|중대재해처벌법|부당해고|비정규직|고용노동부|국민연금|기초연금|건강보험료|저출생|저출산|출산율|초고령사회|고령화|의대 증원|의대증원|전공의|의료대란|응급실 뺑뺑이|간호법|대학수학능력시험|수능|대입 전형|학교폭력|학폭|교권 침해|사교육비|늘봄학교|교육부|교육청|기후위기|탄소중립|온실가스|초미세먼지|미세먼지|폭염 경보|한파 특보|집중호우|산사태 경보|녹조|오염수 방류|후쿠시마|원자력발전|재활용|일회용품|기초생활수급|장애인 차별|다문화|이민청|고독사|층간소음|차별금지법|여성가족부|국가인권위원회|지방소멸)/g,
+    weak:/(사회|시민|노동자|근로자|임금|해고|파업|연금|복지|병원|의사|간호사|환자|치료|질병|감염|백신|교육|학생|교사|학교|대학|학원|입시|환경|기후|날씨|폭염|한파|폭우|태풍|지진|산불|재난|집회|시위|종교|인권|여성|청년|노인|아동|지역|지자체|도지사|시장|군수|구청장)/g },
+
+  { key:'incident', label:'사건·사고', color:'#FF9500',
+    strong:/(화재 발생|불이 나|방화 혐의|폭발 사고|가스 폭발|건물 붕괴|침몰|추락사|교통사고|연쇄 추돌|뺑소니|음주운전|숨져|숨진 채|사망자|중상자|실종 신고|매몰|살인 혐의|살해|폭행 혐의|성폭행|성추행|아동학대|납치|감금|절도 혐의|강도|보이스피싱|마약 투약|필로폰|밀수|흉기|칼부림|난동|테러|참사|참변|압수수색|긴급체포|피의자|용의자|검거|구속영장 신청|과실치사|묻지마 폭행|소방당국|해양경찰|119 구조)/g,
+    weak:/(사고|사건|화재|부상|피해|신고|경찰|소방|구조|수사|범죄|피해자|가해자|현장|목격|추락|충돌|붕괴|실종|체포|혐의)/g },
+
+  { key:'law', label:'법조', color:'#5856D6',
+    strong:/(1심 선고|2심 선고|항소심|파기환송|대법원|헌법재판소|헌재|고등법원|지방법원|재판부|공판|구속영장 발부|영장실질심사|구속 기소|불구속 기소|불기소 처분|집행유예|징역 [0-9]|무기징역|법정구속|위헌 결정|합헌 결정|탄핵심판|손해배상 청구|증거인멸|무혐의|기소유예|출국금지|고위공직자범죄수사처|공수처|특별검사|특검|검찰총장|검찰 조사|영장 기각)/g,
+    weak:/(재판|판결|선고|무죄|유죄|기소|법원|검찰|변호인|항소|상고|소환|피고인|고소|고발|송치|영장|법무부|판사|검사|조사)/g },
+
+  { key:'world', label:'국제', color:'#007AFF',
+    strong:/(트럼프|바이든|해리스|밴스|일론 머스크|푸틴|젤렌스키|시진핑|김정은|이시바|기시다|마크롱|숄츠|메르츠|네타냐후|백악관|크렘린|펜타곤|미 국무부|미 의회|미 대선|나토|NATO|유엔 안보리|유럽연합|EU 집행위|G7|G20|우크라이나|이스라엘|가자지구|하마스|헤즈볼라|후티|이란 핵|시리아|대만 해협|홍콩|외신|특파원|국제사회|월가|연방준비은행|중동|아프리카|남미|난민|불법 이민|총기 난사|北 도발|북한 미사일|주요 7개국)/g,
+    weak:/(미국|중국|일본|러시아|영국|프랑스|독일|인도|대만|북한|유럽|아시아|글로벌|세계|국제|해외|현지|워싱턴|베이징|도쿄|모스크바|런던|파리|정상회담|순방|한미|한일|한중)/g },
+
+  { key:'tech', label:'IT·과학', color:'#AF52DE',
+    strong:/(인공지능|생성형 AI|생성형|챗GPT|ChatGPT|GPT-[0-9]|Claude|클로드|제미나이|Gemini|OpenAI|오픈AI|앤트로픽|Anthropic|딥시크|DeepSeek|거대언어모델|LLM|엔비디아|GPU|HBM|파운드리|TSMC|양자컴퓨터|자율주행|휴머노이드|로봇 개발|드론|랜섬웨어|해킹|개인정보 유출|디도스|클라우드|데이터센터|메타버스|블록체인|스페이스X|누리호|다누리|인공위성|스타링크|우주항공청|신약 개발|임상시험|갤럭시 S|아이폰|비전 프로|폴더블)/gi,
+    weak:/(AI|반도체|배터리|전기차|통신|5G|6G|스마트폰|디스플레이|OLED|플랫폼|과학|기술|연구|개발|바이오|우주|위성|보안|데이터|알고리즘|앱)/g },
+
+  { key:'culture', label:'문화·연예', color:'#FF375F',
+    strong:/(K팝|케이팝|아이돌|BTS|방탄소년단|블랙핑크|뉴진스|에스파|아이브|르세라핌|세븐틴|스트레이 키즈|콘서트|뮤지컬|넷플릭스|티빙|웨이브|디즈니플러스|OTT|웹툰|웹소설|베스트셀러|노벨문학상|칸 영화제|아카데미 시상식|그래미|박스오피스|천만 관객|시청률|컴백|음원 차트|빌보드|팬덤|유튜버|인플루언서|국가유산|문화재|유네스코|비엔날레|드라마|영화|예능)/gi,
+    weak:/(문화|연예|배우|가수|공연|무대|출연|개봉|극장|관객|앨범|데뷔|소속사|방송|예술|미술|음악|전시|축제|작품|감독)/g },
+
+  { key:'sports', label:'스포츠', color:'#FFB020',
+    strong:/(프로야구|KBO|프로축구|K리그|메이저리그|MLB|프리미어리그|EPL|챔피언스리그|손흥민|이강인|김민재|황희찬|오타니|이정후|김하성|류현진|올림픽|월드컵|아시안게임|아시안컵|LPGA|PGA|UFC|롤드컵|LCK|페이커|국가대표|금메달|은메달|동메달|MVP|신인왕|FA 계약|이적시장|골든글러브|V리그|KBL|선발 등판|결승골)/gi,
+    weak:/(야구|축구|농구|배구|골프|테니스|수영|육상|경기|감독|선수|구단|리그|메달|우승|기록|훈련|출전|승리|패배)/g },
+
+  { key:'etc', label:'기타', color:'#AEAEB2' }
 ];
 const CAT_BY_KEY = Object.fromEntries(CATEGORIES.map(c => [c.key, c]));
 
-function categorize(title){
-  const t = title || '';
-  const matches = [];
-  
-  for (const c of CATEGORIES){
-    if (c.re && c.re.test(t)) {
-      // 🚨 핵심 추가: '라이브' 키워드가 발견되면 즉시 'live' 단일 카테고리만 반환하고 종료
-      if (c.key === 'live') return ['live'];
-      
-      matches.push(c.key);
-    }
-  }
-  
-  return matches.length > 0 ? matches : ['etc'];
+/* 서로 다른 낱말이 몇 개나 걸렸는지 센다(같은 낱말 반복은 1회로). */
+function hitCount(re, t){
+  if (!re) return 0;
+  re.lastIndex = 0;
+  const m = t.match(re);
+  return m ? Math.min(new Set(m).size, 3) : 0;
 }
-function extractFlags(title, live){
+
+/* 라이브 여부는 제목이 아니라 실제 방송 정보로만 판단한다.
+   그래서 '[속보]'가 붙었다고 LIVE로 분류되지 않는다. */
+function categorize(title, isLive){
+  if (isLive) return 'live';
+  const t = title || '';
+  let best = 'etc', bestScore = 0;
+  for (const c of CATEGORIES){
+    if (!c.strong && !c.weak) continue;
+    const score = hitCount(c.strong, t) * 3 + hitCount(c.weak, t);
+    if (score > bestScore){ bestScore = score; best = c.key; }
+  }
+  return bestScore > 0 ? best : 'etc';
+}
+
+function extractFlags(title){
   const f = [];
   if (/속보|긴급/.test(title)) f.push('breaking');
   if (/단독/.test(title)) f.push('exclusive');
-  if (live === 'live' || /(LIVE|라이브|생중계|생방송)/i.test(title)) f.push('live');
   return f;
 }
 
@@ -496,7 +634,7 @@ function extractFlags(title, live){
    · 썸네일 주소·카테고리·태그·쇼츠 여부는 저장하지 않고 불러올 때 다시 만든다
    덕분에 같은 용량에 3~4배 더 많은 영상을 담을 수 있다.
    (loadCache()보다 먼저 선언돼 있어야 한다) */
-const CACHE_VER = 2;
+const CACHE_VER = 3;
 const MAX_CACHE = 30000;
 
 let apiKey   = store.get('nd_apikey') || '';
@@ -564,7 +702,7 @@ function packCache(list){
     const key = name + '\u0000' + group + '\u0000' + sub;
     let ci = idx.get(key);
     if (ci === undefined){ ci = chans.length; idx.set(key, ci); chans.push([name, group, sub]); }
-    rows[i] = [v.id, v.title, v.pub, v.views, v.comments, v.likes, v.dur, ci, v.live === 'live' ? 1 : 0];
+    rows[i] = [v.id, v.title, v.pub, v.views, v.comments, v.likes, v.dur, ci, v.live ? 1 : 0];
   }
   return JSON.stringify({ v: CACHE_VER, c: chans, r: rows });
 }
@@ -576,14 +714,14 @@ function unpackCache(raw){
   return obj.r.map(r => {
     const id = r[0], title = r[1], dur = r[6];
     const ch = chans[r[7]] || ['', '', 0];
-    const live = r[8] ? 'live' : 'none';
+    const live = !!r[8];
     return {
       id, title, pub: r[2], views: r[3], comments: r[4], likes: r[5], dur,
       shorts: dur > 0 && dur <= 75,
       live,
       thumb: 'https://i.ytimg.com/vi/' + id + '/mqdefault.jpg',
-      cat: categorize(title),
-      flags: extractFlags(title, live),
+      cat: categorize(title, live),
+      flags: extractFlags(title),
       chName: ch[0], chGroup: ch[1], chSub: !!ch[2]
     };
   });
@@ -680,7 +818,8 @@ async function fetchStats(ids, onProgress){
   async function worker(){
     while (batches.length){
       const batch = batches.shift();
-      const data = await yt('videos', { part:'snippet,statistics,contentDetails', id: batch.join(','), maxResults:'50' });
+      // liveStreamingDetails를 함께 받아 실제 라이브 방송인지 가린다 (호출당 비용은 동일)
+      const data = await yt('videos', { part:'snippet,statistics,contentDetails,liveStreamingDetails', id: batch.join(','), maxResults:'50' });
       for (const v of (data.items || [])) map[v.id] = v;
       done++;
       if (onProgress) onProgress(done);
@@ -762,6 +901,10 @@ async function refresh(){
       const dur = parseDuration(v.contentDetails && v.contentDetails.duration);
       const title = v.snippet.title || '';
       const st = v.statistics || {};
+      /* 실제 라이브 방송으로 송출된 영상만 LIVE로 본다.
+         liveStreamingDetails가 있으면 유튜브가 /live/ 주소로 제공한 방송이다.
+         제목의 '속보'·'라이브' 같은 낱말은 더 이상 근거로 쓰지 않는다. */
+      const isLive = !!v.liveStreamingDetails || v.snippet.liveBroadcastContent === 'live';
       result.push({
         id: s.vid,
         title,
@@ -771,10 +914,10 @@ async function refresh(){
         likes: +(st.likeCount || 0),
         dur,
         shorts: dur > 0 && dur <= 75,
-        live: v.snippet.liveBroadcastContent,
+        live: isLive,
         thumb: (v.snippet.thumbnails && (v.snippet.thumbnails.medium || v.snippet.thumbnails.high || v.snippet.thumbnails.default) || {}).url || '',
-        cat: categorize(title),
-        flags: extractFlags(title, v.snippet.liveBroadcastContent),
+        cat: categorize(title, isLive),
+        flags: extractFlags(title),
         chName: ch.name || v.snippet.channelTitle,
         chGroup: ch.group || v.snippet.channelTitle,
         chSub: !!ch.sub
@@ -795,17 +938,60 @@ async function refresh(){
     plog.textContent = msg;
     render();
   } catch(e){
-    if (e.reason === 'quotaExceeded'){
-      plog.textContent = '일일 API 할당량을 초과했습니다.';
-      toast('API 할당량 초과');
+    if (isQuotaError(e)){
+      plog.textContent = '오늘 사용량을 모두 썼습니다. 내일 다시 시도해 주세요.';
+      showQuotaModal();
+    } else if (e.reason === 'keyInvalid' || e.status === 400){
+      plog.textContent = 'API 키가 올바르지 않습니다.';
+      toast('API 키를 확인해 주세요');
+      openModal('ovSettings');
     } else {
       plog.textContent = '오류 발생: ' + e.message;
+      toast('수집 중 오류가 발생했습니다');
     }
   } finally {
     isFetching = false;
     btn.disabled = false; btn.textContent = '새로고침';
     setTimeout(() => { document.getElementById('progress').classList.remove('show'); }, 3000);
   }
+}
+
+/* ── 일일 사용량 소진 안내 ─────────────────────
+   YouTube Data API는 하루 10,000 단위를 무료로 주고,
+   태평양 표준시 자정에 초기화된다. */
+function isQuotaError(e){
+  return e && (e.reason === 'quotaExceeded' || e.reason === 'dailyLimitExceeded'
+    || (e.status === 403 && /quota/i.test(e.message || '')));
+}
+
+/* 다음 초기화 시각(태평양시 자정)을 이용자의 현지 시각으로 돌려준다 */
+function nextQuotaReset(){
+  const tz = 'America/Los_Angeles';
+  const dayIn = d => new Intl.DateTimeFormat('en-CA', { timeZone: tz, year:'numeric', month:'2-digit', day:'2-digit' }).format(d);
+  const now = Date.now();
+  const today = dayIn(new Date(now));
+  // 날짜가 바뀌는 순간을 이분 탐색으로 1분 단위까지 좁힌다
+  let lo = now, hi = now + 26 * 3600 * 1000;
+  while (hi - lo > 60000){
+    const mid = Math.floor((lo + hi) / 2);
+    if (dayIn(new Date(mid)) === today) lo = mid; else hi = mid;
+  }
+  return new Date(hi);
+}
+
+function showQuotaModal(){
+  try {
+    const d = nextQuotaReset();
+    const w = ['일','월','화','수','목','금','토'][d.getDay()];
+    const p = n => String(n).padStart(2, '0');
+    const hours = Math.max(0, Math.round((d - Date.now()) / 3600000));
+    document.getElementById('quotaReset').textContent =
+      (d.getMonth() + 1) + '월 ' + d.getDate() + '일(' + w + ') ' + p(d.getHours()) + ':' + p(d.getMinutes())
+      + ' · 약 ' + hours + '시간 뒤';
+  } catch(e){
+    document.getElementById('quotaReset').textContent = '내일 (태평양시 자정 기준)';
+  }
+  openModal('ovQuota');
 }
 
 const fmt = {
@@ -1034,7 +1220,7 @@ const XLSX = (() => {
 /* ── 엑셀 내보내기 ───────────────────────────── */
 const EXPORT_COLS = ['순번','게시일시','언론사','채널명','계정구분','제목','카테고리','태그','조회수','좋아요수','댓글수','재생시간','재생시간(초)','형태','영상ID','영상URL'];
 const EXPORT_WIDTHS = [6, 18, 14, 22, 10, 62, 22, 12, 12, 12, 10, 12, 13, 9, 15, 44];
-const FLAG_LABEL = { breaking:'속보', exclusive:'단독', live:'LIVE' };
+const FLAG_LABEL = { breaking:'속보', exclusive:'단독' };
 
 function exportRows(list){
   const rows = [EXPORT_COLS];
@@ -1046,7 +1232,7 @@ function exportRows(list){
       v.chName || '',
       v.chSub ? '서브' : '메인',
       v.title || '',
-      (v.cat || []).map(k => (CAT_BY_KEY[k] || CAT_BY_KEY.etc).label).join(', '),
+      (CAT_BY_KEY[v.cat] || CAT_BY_KEY.etc).label,
       (v.flags || []).map(f => FLAG_LABEL[f] || f).join(', '),
       v.views || 0,
       v.likes || 0,
@@ -1113,7 +1299,7 @@ function filteredVideos(){
     if (shorts === 'long' && v.shorts) return false;
     if (shorts === 'shorts' && !v.shorts) return false;
     if (group !== 'all' && v.chGroup !== group) return false;
-    if (activeCats.size && !v.cat.some(c => activeCats.has(c))) return false;
+    if (activeCats.size && !activeCats.has(v.cat)) return false;
     if (q && !v.title.toLowerCase().includes(q)) return false;
     return true;
   });
@@ -1135,16 +1321,15 @@ let visibleList = [];   // 현재 필터·정렬이 적용된 전체 목록
 let drawn = 0;          // 그중 실제로 그려 둔 개수
 
 function cardHtml(v){
-  // 여러 개의 카테고리 배지를 생성하여 하나로 합침
-  const catBadges = v.cat.map(catKey => {
-    const c = CAT_BY_KEY[catKey] || CAT_BY_KEY.etc;
-    return '<span class="cat"><span class="dot" style="background:' + c.color + '"></span>' + c.label + '</span>';
-  }).join('');
+  // 카테고리는 하나만 붙는다. LIVE는 실제 라이브 방송에만 붙는다.
+  const c = CAT_BY_KEY[v.cat] || CAT_BY_KEY.etc;
+  const catBadges = v.cat === 'live'
+    ? '<span class="flag live">LIVE</span>'
+    : '<span class="cat"><span class="dot" style="background:' + c.color + '"></span>' + c.label + '</span>';
 
   const flags = v.flags.map(f =>
-    f === 'breaking' ? '<span class="flag breaking">속보</span>' :
-    f === 'exclusive' ? '<span class="flag exclusive">단독</span>' :
-    '<span class="flag live">LIVE</span>').join('');
+    f === 'breaking' ? '<span class="flag breaking">속보</span>'
+                     : '<span class="flag exclusive">단독</span>').join('');
 
   return '<a class="card" href="https://www.youtube.com/watch?v=' + v.id + '" target="_blank" rel="noopener">'
     + '<div class="thumb"><img loading="lazy" decoding="async" src="' + esc(v.thumb) + '" alt="">'
@@ -1215,21 +1400,25 @@ function renderChips(){
   const hours = +document.getElementById('selPeriod').value || 24;
   const cutoff = Date.now() - hours * 3600 * 1000;
   const counts = {};
-  for (const v of videos){ 
-  if (v.pub >= cutoff) {
-    v.cat.forEach(c => { counts[c] = (counts[c] || 0) + 1; });
+  let total = 0;
+  for (const v of videos){
+    if (v.pub < cutoff) continue;
+    total++;
+    counts[v.cat] = (counts[v.cat] || 0) + 1;
   }
-}
   const rail = document.getElementById('chipRail');
-  const total = videos.filter(v => v.pub >= cutoff).length;
-  let html = '<button class="chip' + (activeCats.size ? '' : ' on') + '" data-cat="__all">전체 <span class="n">' + total + '</span></button>';
+  let html = '<button class="chip' + (activeCats.size ? '' : ' on') + '" data-cat="__all">'
+    + '<span class="dot" style="background:var(--accent)"></span>전체'
+    + '<span class="n">' + total.toLocaleString('ko-KR') + '</span></button>';
   for (const c of CATEGORIES){
     const n = counts[c.key] || 0;
     if (!n) continue;
     html += '<button class="chip' + (activeCats.has(c.key) ? ' on' : '') + '" data-cat="' + c.key + '">'
-      + '<span class="dot" style="background:' + c.color + '"></span>' + c.label + ' <span class="n">' + n + '</span></button>';
+      + '<span class="dot" style="background:' + c.color + '"></span>' + c.label
+      + '<span class="n">' + n.toLocaleString('ko-KR') + '</span></button>';
   }
   rail.innerHTML = html;
+  document.getElementById('catHint').textContent = activeCats.size ? activeCats.size + '개 선택' : '';
 }
 function renderGroupSelect(){
   const sel = document.getElementById('selGroup');
@@ -1302,6 +1491,18 @@ document.getElementById('btnRefresh').addEventListener('click', refresh);
 document.getElementById('btnSettings').addEventListener('click', () => { document.getElementById('inpApiKey').value = apiKey; openModal('ovSettings'); });
 document.getElementById('btnEmptySettings').addEventListener('click', () => { document.getElementById('inpApiKey').value = apiKey; openModal('ovSettings'); });
 document.getElementById('btnChannels').addEventListener('click', () => { renderChannelList(); openModal('ovChannels'); });
+document.getElementById('btnQuotaChannels').addEventListener('click', () => {
+  closeModal('ovQuota'); renderChannelList(); openModal('ovChannels');
+});
+
+// 좁은 화면에서 사이드바 필터 펼치기/접기
+const sidebar = document.getElementById('sidebar');
+const btnFilters = document.getElementById('btnFilters');
+btnFilters.addEventListener('click', () => {
+  const open = sidebar.classList.toggle('open');
+  btnFilters.setAttribute('aria-expanded', open ? 'true' : 'false');
+  btnFilters.textContent = open ? '필터 닫기' : '필터 열기';
+});
 
 const dlMenu = document.getElementById('dlMenu');
 const btnExport = document.getElementById('btnExport');
