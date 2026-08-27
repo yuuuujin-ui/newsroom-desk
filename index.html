@@ -391,10 +391,22 @@ input.side-field::placeholder{color:var(--ink-3)}
       <input type="password" id="inpApiKey" placeholder="API 키를 입력하세요 (AIza…)" autocomplete="off">
       <button class="btn" id="btnToggleKey">표시</button>
     </div>
+    <div class="row" style="align-items:center; gap:12px">
+      <label for="selCollect" style="font-size:14px; font-weight:700; color:var(--ink); white-space:nowrap">수집 범위</label>
+      <select class="side-field" id="selCollect" style="flex:1">
+        <option value="2">최근 2일 — 가장 빠름</option>
+        <option value="3">최근 3일 — 권장</option>
+        <option value="7">최근 7일 — 가장 느림</option>
+      </select>
+    </div>
     <div class="note">
-      · 일일 기본 제공량 한도(10,000pt) 내에서 유연하게 무료로 작동합니다.<br>
-      · 기본 채널 목록(57곳) 기준 새로고침 1회당 약 700~1,500 할당량이 차감됩니다.<br>
-      · 채널을 줄이거나 새로고침 주기를 늘리면 사용량을 아낄 수 있습니다.
+      · 수집 범위가 넓을수록 시간이 오래 걸리고 사용량도 많이 씁니다.
+      기간 필터는 <b>수집 범위 안에서만</b> 고를 수 있습니다.<br>
+      · 기본 채널 57곳 기준 대략 — <b>2일</b> 약 20~40초 / <b>3일</b> 약 30~60초 /
+      <b>7일</b> 약 1~3분.<br>
+      · 일일 기본 제공량(10,000pt) 안에서 무료로 작동하며, 7일 기준 1회당
+      약 700~1,500을 씁니다. 범위를 줄이거나 <b>채널 관리</b>에서 채널을 줄이면
+      더 아낄 수 있습니다.
     </div>
     <div class="foot">
       <button class="btn danger" id="btnClearCache">캐시 비우기</button>
@@ -637,6 +649,13 @@ function extractFlags(title){
 const CACHE_VER = 3;
 const MAX_CACHE = 30000;
 
+/* 수집 범위(일). 넓을수록 오래 걸리고 API 사용량도 늘어난다. */
+const COLLECT_CHOICES = [2, 3, 7];
+let collectDays = (() => {
+  const v = parseInt(store.get('nd_collect_days') || '7', 10);
+  return COLLECT_CHOICES.includes(v) ? v : 7;
+})();
+
 let apiKey   = store.get('nd_apikey') || '';
 let channels = loadChannels();
 let videos   = loadCache();
@@ -826,7 +845,7 @@ async function fetchStats(ids, onProgress){
     }
   }
   const total = batches.length;
-  await Promise.all(Array.from({ length: Math.min(4, total) }, worker));
+  await Promise.all(Array.from({ length: Math.min(8, total) }, worker));
   return map;
 }
 
@@ -848,14 +867,16 @@ async function refresh(){
   const plog = document.getElementById('plog');
   prog.classList.add('show');
 
-  const collectCutoff = Date.now() - 168 * 3600 * 1000;
+  const collectCutoff = Date.now() - collectDays * 24 * 3600 * 1000;
+  const startedAt = Date.now();
+  const elapsed = () => ' · ' + Math.round((Date.now() - startedAt) / 1000) + '초 경과';
 
   try {
     const enabled = channels.filter(c => c.enabled !== false);
     const unresolved = enabled.filter(c => !c.uploads);
     let done = 0;
     for (const ch of unresolved){
-      plog.textContent = '채널 확인 중: ' + ch.name + ' (@' + (ch.handle || ch.id) + ')';
+      plog.textContent = '채널 확인 중 (' + (done + 1) + '/' + unresolved.length + '): ' + ch.name + elapsed();
       await resolveChannel(ch);
       done++;
       fill.style.width = Math.round(done / Math.max(unresolved.length,1) * 25) + '%';
@@ -865,15 +886,16 @@ async function refresh(){
     const ready = enabled.filter(c => c.uploads);
     const stubs = [];
     done = 0;
-    const pool = 5;
+    const pool = 8;
     const queue = ready.slice();
     async function worker(){
       while (queue.length){
         const ch = queue.shift();
-        plog.textContent = '영상 수집 중: ' + ch.name;
         const list = await fetchChannelVideos(ch, collectCutoff);
         stubs.push(...list);
         done++;
+        plog.textContent = '영상 목록 수집 중 (' + done + '/' + ready.length + ' 채널, '
+          + stubs.length.toLocaleString('ko-KR') + '건)' + elapsed();
         fill.style.width = (25 + Math.round(done / ready.length * 50)) + '%';
       }
     }
@@ -881,9 +903,10 @@ async function refresh(){
 
     const ids = [...new Set(stubs.map(s => s.vid))];
     const nBatch = Math.ceil(ids.length / 50);
-    plog.textContent = '통계 데이터 수집 중… (' + ids.length.toLocaleString('ko-KR') + '개 영상)';
+    plog.textContent = '조회수·댓글 수집 중… (' + ids.length.toLocaleString('ko-KR') + '개 영상)' + elapsed();
     const stats = await fetchStats(ids, done => {
-      plog.textContent = '통계 데이터 수집 중… (' + ids.length.toLocaleString('ko-KR') + '개 영상, ' + done + '/' + nBatch + ')';
+      plog.textContent = '조회수·댓글 수집 중 (' + done + '/' + nBatch + ' 묶음, '
+        + ids.length.toLocaleString('ko-KR') + '개 영상)' + elapsed();
       fill.style.width = (75 + Math.round(done / Math.max(nBatch, 1) * 15)) + '%';
     });
     fill.style.width = '90%';
@@ -929,7 +952,8 @@ async function refresh(){
     const kept = saveCache();
     fill.style.width = '100%';
     const failed = enabled.filter(c => c.status === 'err');
-    let msg = '업데이트 완료 · 영상 ' + result.length.toLocaleString('ko-KR') + '건';
+    let msg = '업데이트 완료 · 영상 ' + result.length.toLocaleString('ko-KR') + '건'
+      + ' · ' + Math.round((Date.now() - startedAt) / 1000) + '초 걸림';
     if (failed.length) msg += ' · 채널 ' + failed.length + '곳 실패';
     // 저장 공간이 모자라 일부만 보관된 경우 알려 준다
     if (kept < result.length){
@@ -1317,6 +1341,10 @@ function sortVideos(list){
 /* 한 번에 그리는 카드 수. 수천 건을 한꺼번에 DOM에 넣으면
    브라우저 전체가 멈추므로 스크롤에 맞춰 조금씩 이어 그린다. */
 const PAGE_SIZE = 60;
+/* 스크롤로 자동으로 이어 그리는 한계.
+   수천 건이면 끝없이 이어붙어 페이지 바닥(푸터)에 영영 닿지 못하므로,
+   이 수를 넘으면 '더 보기'를 눌러야 이어진다. */
+const AUTO_DRAW_LIMIT = 180;
 let visibleList = [];   // 현재 필터·정렬이 적용된 전체 목록
 let drawn = 0;          // 그중 실제로 그려 둔 개수
 
@@ -1343,9 +1371,11 @@ function cardHtml(v){
     + '</div></a>';
 }
 
-/* 이미 그려진 카드는 건드리지 않고 다음 묶음만 이어 붙인다 */
-function drawMore(){
+/* 이미 그려진 카드는 건드리지 않고 다음 묶음만 이어 붙인다.
+   auto=true는 스크롤이 부른 경우로, 한계를 넘으면 더 그리지 않는다. */
+function drawMore(auto){
   if (drawn >= visibleList.length) return;
+  if (auto && drawn >= AUTO_DRAW_LIMIT) return;
   const next = Math.min(drawn + PAGE_SIZE, visibleList.length);
   let html = '';
   for (let i = drawn; i < next; i++) html += cardHtml(visibleList[i]);
@@ -1357,11 +1387,15 @@ function updateMoreBar(){
   const bar = document.getElementById('more');
   const rest = visibleList.length - drawn;
   bar.classList.toggle('show', rest > 0);
+  const btn = document.getElementById('btnMore');
+  btn.textContent = rest > 0
+    ? '더 보기 (+' + Math.min(PAGE_SIZE, rest).toLocaleString('ko-KR') + ')' : '더 보기';
   document.getElementById('moreCount').textContent = rest > 0
     ? drawn.toLocaleString('ko-KR') + ' / ' + visibleList.length.toLocaleString('ko-KR') + '건 표시 중' : '';
 }
 
 function render(){
+  renderPeriodSelect();
   renderGroupSelect();
   renderChips();
   visibleList = sortVideos(filteredVideos());
@@ -1420,6 +1454,23 @@ function renderChips(){
   rail.innerHTML = html;
   document.getElementById('catHint').textContent = activeCats.size ? activeCats.size + '개 선택' : '';
 }
+/* 수집 범위보다 긴 기간은 고를 수 없게 맞춘다.
+   (수집하지 않은 기간을 골라 빈 화면이 뜨는 걸 막는다) */
+const PERIOD_OPTIONS = [
+  { v:24,  label:'오늘 (24시간)' },
+  { v:48,  label:'최근 48시간' },
+  { v:72,  label:'최근 3일' },
+  { v:168, label:'최근 7일' }
+];
+function renderPeriodSelect(){
+  const sel = document.getElementById('selPeriod');
+  const cur = +sel.value || 24;
+  const maxHours = collectDays * 24;
+  const opts = PERIOD_OPTIONS.filter(o => o.v <= maxHours);
+  sel.innerHTML = opts.map(o => '<option value="' + o.v + '">' + o.label + '</option>').join('');
+  sel.value = String(opts.some(o => o.v === cur) ? cur : opts[opts.length - 1].v);
+}
+
 function renderGroupSelect(){
   const sel = document.getElementById('selGroup');
   const cur = sel.value || 'all';
@@ -1488,8 +1539,19 @@ if (LOGO_SRC){
 
 document.getElementById('todayLabel').textContent = fmt.today();
 document.getElementById('btnRefresh').addEventListener('click', refresh);
-document.getElementById('btnSettings').addEventListener('click', () => { document.getElementById('inpApiKey').value = apiKey; openModal('ovSettings'); });
-document.getElementById('btnEmptySettings').addEventListener('click', () => { document.getElementById('inpApiKey').value = apiKey; openModal('ovSettings'); });
+function openSettings(){
+  document.getElementById('inpApiKey').value = apiKey;
+  document.getElementById('selCollect').value = String(collectDays);
+  openModal('ovSettings');
+}
+document.getElementById('btnSettings').addEventListener('click', openSettings);
+document.getElementById('btnEmptySettings').addEventListener('click', openSettings);
+document.getElementById('selCollect').addEventListener('change', e => {
+  collectDays = parseInt(e.target.value, 10) || 7;
+  store.set('nd_collect_days', String(collectDays));
+  renderPeriodSelect();
+  render();
+});
 document.getElementById('btnChannels').addEventListener('click', () => { renderChannelList(); openModal('ovChannels'); });
 document.getElementById('btnQuotaChannels').addEventListener('click', () => {
   closeModal('ovQuota'); renderChannelList(); openModal('ovChannels');
@@ -1578,12 +1640,13 @@ document.getElementById('btnResetChannels').addEventListener('click', () => {
   toast('기본 목록 ' + channels.length + '곳으로 초기화');
 });
 
-document.getElementById('btnMore').addEventListener('click', drawMore);
+// 이벤트 객체가 auto 인자로 넘어가지 않도록 감싼다
+document.getElementById('btnMore').addEventListener('click', () => drawMore(false));
 // 하단 바가 화면에 들어오면 자동으로 다음 묶음을 이어 그린다
 if ('IntersectionObserver' in window){
   new IntersectionObserver(entries => {
-    if (entries.some(en => en.isIntersecting)) drawMore();
-  }, { rootMargin:'800px 0px' }).observe(document.getElementById('more'));
+    if (entries.some(en => en.isIntersecting)) drawMore(true);
+  }, { rootMargin:'600px 0px' }).observe(document.getElementById('more'));
 }
 
 document.getElementById('chipRail').addEventListener('click', e => {
